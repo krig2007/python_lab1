@@ -10,18 +10,19 @@ ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 
 
 class BusinessError(Exception):
-    def __init__(self, status_code: int, code: str):
+    def init(self, status_code: int, code: str):
         self.status_code = status_code
         self.code = code
 
 
 class ReservationService:
-    def __init__(self, initial: dict[str, Any]):
+    def init(self, initial: dict[str, Any]):
         self.available: dict[str, int] = dict(initial.get("stock", {}))
         self.active: dict[str, dict[str, Any]] = {}
         self.used_ids: set[str] = set()
 
     def reserve(self, reservation_id: str, sku: str, quantity: int) -> None:
+        # Проверяем данные и наличие товара перед созданием резерва
         if reservation_id in self.used_ids:
             raise BusinessError(409, "duplicate_id")
         if sku not in self.available:
@@ -30,6 +31,7 @@ class ReservationService:
             raise BusinessError(422, "invalid_quantity")
         if self.available[sku] < quantity:
             raise BusinessError(409, "insufficient_stock")
+
         self.available[sku] -= quantity
         self.active[reservation_id] = {"sku": sku, "quantity": quantity}
         self.used_ids.add(reservation_id)
@@ -37,6 +39,8 @@ class ReservationService:
     def cancel(self, reservation_id: str) -> None:
         if reservation_id not in self.active:
             raise BusinessError(404, "not_active")
+
+        # Возвращаем зарезервированный товар обратно на склад
         item = self.active.pop(reservation_id)
         self.available[item["sku"]] += item["quantity"]
 

@@ -11,6 +11,8 @@ def client(tmp_path, monkeypatch):
     cfg = tmp_path / "config.json"
     cfg.write_text(json.dumps({"stock": {"A": 5}}), encoding="utf-8")
     monkeypatch.setenv("APP_CONFIG", str(cfg))
+
+    # Для каждого теста создаём сервис с исходным остатком товара
     app_module.service = app_module.ReservationService(app_module.load_config())
     return TestClient(app_module.app)
 
@@ -94,6 +96,7 @@ def test_check_order_duplicate_before_other(client):
 
 
 def test_control_scenario(client):
+    # Проверяем несколько операций подряд, включая ситуацию с нехваткой товара
     r1 = client.post("/reservations", json={"id": "r1", "sku": "A", "quantity": 5})
     assert r1.status_code == 201
     r2 = client.post("/reservations", json={"id": "r2", "sku": "A", "quantity": 1})
