@@ -10,13 +10,13 @@ ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 
 
 class BusinessError(Exception):
-    def init(self, status_code: int, code: str):
+    def __init__(self, status_code: int, code: str):
         self.status_code = status_code
         self.code = code
 
 
 class ReservationService:
-    def init(self, initial: dict[str, Any]):
+    def __init__(self, initial: dict[str, Any]):
         self.available: dict[str, int] = dict(initial.get("stock", {}))
         self.active: dict[str, dict[str, Any]] = {}
         self.used_ids: set[str] = set()
