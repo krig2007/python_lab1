@@ -1,6 +1,7 @@
 import json
 import os
 from typing import Any
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -17,7 +18,7 @@ class BusinessError(Exception):
 class ReservationService:
     def __init__(self, initial: dict[str, Any]):
         self.available: dict[str, int] = dict(initial.get("stock", {}))
-        self.active_ids: set[str] = set()
+        self.active: dict[str, dict[str, Any]] = {}
         self.used_ids: set[str] = set()
 
     def reserve(self, reservation_id: str, sku: str, quantity: int) -> None:
@@ -30,18 +31,19 @@ class ReservationService:
         if self.available[sku] < quantity:
             raise BusinessError(409, "insufficient_stock")
         self.available[sku] -= quantity
-        self.active_ids.add(reservation_id)
+        self.active[reservation_id] = {"sku": sku, "quantity": quantity}
         self.used_ids.add(reservation_id)
 
     def cancel(self, reservation_id: str) -> None:
-        if reservation_id not in self.active_ids:
+        if reservation_id not in self.active:
             raise BusinessError(404, "not_active")
-        self.active_ids.remove(reservation_id)
+        item = self.active.pop(reservation_id)
+        self.available[item["sku"]] += item["quantity"]
 
     def state(self) -> dict[str, Any]:
         return {
             "available": dict(self.available),
-            "active_ids": sorted(self.active_ids),
+            "active_ids": sorted(self.active.keys()),
         }
 
 
