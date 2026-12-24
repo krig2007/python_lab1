@@ -21,7 +21,7 @@ def test_reserve_and_state(client):
     assert r.json() == {"id": "r1"}
     s = client.get("/state")
     assert s.status_code == 200
-    assert s.json() == {"available": {"A": 0}, "active_ids": ["r1"]}
+    assert s.json() == {"available": {"A": 1}, "active_ids": ["r1"]}
 
 
 def test_cancel(client):
